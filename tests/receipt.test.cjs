@@ -45,6 +45,8 @@ const weighed=parseReceipt('国産豚肉小間切れ 552※\\n317g\\n小計 552\
 assert(weighed.rows[0].q==='317'&&weighed.rows[0].u==='g','重量だけの行を直前明細へ付与');
 draft=newDraft();draft.store='マルナカ';receiptRaw='国産豚肉小間切れ 552※\\n317g\\n小計 552\\n合計 596';document.getElementById('receipt-raw').value=receiptRaw;applyReceipt();
 assert(draft.items[0].n==='豚こま'&&draft.items[0].p==='552'&&draft.items[0].q==='317'&&draft.items[0].u==='g'&&draft.items[0].r===8,'豚こま552円317gの形へ自動振り分け');
+for(const [name,g] of [['日清カップヌード','カップ麺'],['トマトケチャッ','ソース'],['マヨネー','ソース'],['シャウエッセ','ウインナー'],['ブルガリアヨーグル','ヨーグルト'],['サラダチキ','サラダチキン'],['ｼｬｳｴｯｾﾝ','ウインナー'],['シャウエツセン','ウインナー'],['セブンプレミアム牛乳','牛乳'],['冷凍餃','冷凍餃子'],['ウェットティッシ','ウェットティッシュ']])assert(classify(name).g===g,'途中切れ予測変換 '+name);
+assert(classify('謎の商品XYZ').d==='未分類','不明品は未分類のまま');
 go('入力');assert(elems.app.innerHTML.includes('レシート読み取り'),'入力画面にレシート読み取り');
 return checks;
 `;
