@@ -1,0 +1,45 @@
+// 実行: node tests/receipt.test.cjs
+const fs = require('node:fs');
+const path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const setup = "let saved=null;const localStorage={getItem:()=>saved,setItem:(k,v)=>{saved=v}};const elems={};const document={getElementById:id=>elems[id]??=({innerHTML:'',textContent:'',value:''})};const window={scrollY:0,scrollTo(){}};const navigator={};const location={protocol:'https:'};const alert=()=>{};const confirm=()=>true;";
+const body = `
+const assert=(cond,msg)=>{if(!cond)throw Error(msg);checks.push(msg)};
+const checks=[];
+const sample=\`有料レジ袋LL 5 ○
+無洗米 徳島県産こしひ 1,380※
+牧場の大地 178※
+鮮たま 278※
+有機抹茶入り 緑茶 138※
+BP もめんとうふ 108※
+おかめ仕立て納豆 118※
+日本ハム シャウエッセン 398※↓
+一般割引 10% -40
+BP はちみつ風味梅干 278※
+ブナシメジ200g 128※
+わかやグループ212 218※
+超熟 198※
+国産若どりささみ 580※ A
+まとめ値引 -90
+国産豚肉小間切れ 580※ A
+まとめ値引 -90
+小計 ¥4,365
+合計 ¥4,713\`;
+const r=parseReceipt(sample);
+assert(r.rows.length===14,'見本レシート14明細');
+assert(r.sum===4365&&r.tax===348&&r.total===4713,'見本レシート金額照合');
+assert(r.ok===true,'見本レシート照合一致');
+assert(r.rows[0].rate===10&&r.rows[1].rate===8,'税率記号の判定');
+assert(r.rows.find(x=>x.name.includes('シャウエッセン')).price===358,'割引を直前明細へ反映');
+const generic=parseReceipt('スーパー 2026年12月25日\\n牛乳 198※\\nレジ袋 5○\\n小計 203\\n合計 218\\nお預り 1000\\nお釣り 782');
+assert(generic.rows.length===2&&generic.ok===true,'レジ袋から始まらないレシート');
+draft=newDraft();draft.store='マルナカ';receiptRaw=sample;document.getElementById('receipt-raw').value=sample;applyReceipt();
+assert(draft.tax==='out'&&draft.items.length===14,'明細を入力欄へ反映');
+assert(draft.items.find(x=>x.n.includes('わかやグループ')).g==='キャベツ','店舗固有コードの分類');
+assert(total(draft)===4713,'反映後の税込合計がレシートと一致');
+go('入力');assert(elems.app.innerHTML.includes('レシート読み取り'),'入力画面にレシート読み取り');
+return checks;
+`;
+const run = new Function(setup + html.split('<script>')[1].split('</script>')[0] + body);
+const checks = run();
+console.log(checks.length + ' tests passed');
