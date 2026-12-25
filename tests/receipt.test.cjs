@@ -47,6 +47,10 @@ draft=newDraft();draft.store='マルナカ';receiptRaw='国産豚肉小間切れ
 assert(draft.items[0].n==='豚こま'&&draft.items[0].p==='552'&&draft.items[0].q==='317'&&draft.items[0].u==='g'&&draft.items[0].r===8,'豚こま552円317gの形へ自動振り分け');
 for(const [name,g] of [['日清カップヌード','カップ麺'],['トマトケチャッ','ソース'],['マヨネー','ソース'],['シャウエッセ','ウインナー'],['ブルガリアヨーグル','ヨーグルト'],['サラダチキ','サラダチキン'],['ｼｬｳｴｯｾﾝ','ウインナー'],['シャウエツセン','ウインナー'],['セブンプレミアム牛乳','牛乳'],['冷凍餃','冷凍餃子'],['ウェットティッシ','ウェットティッシュ']])assert(classify(name).g===g,'途中切れ予測変換 '+name);
 assert(classify('謎の商品XYZ').d==='未分類','不明品は未分類のまま');
+draft=newDraft();draft.store='マルナカ';draft.tax='out';draft.items=[{...blank(),n:'豚こま',alias:'国産豚肉小間切れ',p:'552',d:'食費',c:'肉類',g:'豚こま',q:'317',u:'g',r:8},{...blank(),n:'謎惣菜X',alias:'謎惣菜X',p:'300',d:'食費',c:'惣菜・弁当',g:'惣菜',r:8}];commit();
+assert(classify('国産豚肉小間切','マルナカ').g==='豚こま','保存でレシート原文を自動学習し途中切れでも一致');
+assert(classify('国産豚肉小間切れ','マルナカ').u==='g','単位も学習');
+assert(classify('謎惣菜X').g==='惣菜','手動修正した未知商品を学習');
 go('入力');assert(elems.app.innerHTML.includes('レシート読み取り'),'入力画面にレシート読み取り');
 return checks;
 `;
