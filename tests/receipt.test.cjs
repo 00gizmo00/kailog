@@ -35,8 +35,16 @@ const generic=parseReceipt('スーパー 2026年12月25日\\n牛乳 198※\\nレ
 assert(generic.rows.length===2&&generic.ok===true,'レジ袋から始まらないレシート');
 draft=newDraft();draft.store='マルナカ';receiptRaw=sample;document.getElementById('receipt-raw').value=sample;applyReceipt();
 assert(draft.tax==='out'&&draft.items.length===14,'明細を入力欄へ反映');
-assert(draft.items.find(x=>x.n.includes('わかやグループ')).g==='キャベツ','店舗固有コードの分類');
+assert(draft.items.some(x=>x.n==='キャベツ'&&x.g==='キャベツ'),'店舗固有コードを一般名称へ振り分け');
 assert(total(draft)===4713,'反映後の税込合計がレシートと一致');
+
+assert(draft.items.find(x=>x.g==='しめじ').n==='しめじ','商品名を一般名称へ自動振り分け');
+assert(draft.items.find(x=>x.g==='しめじ').q==='200'&&draft.items.find(x=>x.g==='しめじ').u==='g','商品名から重量を抽出');
+assert(draft.items.find(x=>x.g==='ウインナー').n==='ウインナー','ブランド名を一般名称へ振り分け');
+const weighed=parseReceipt('国産豚肉小間切れ 552※\\n317g\\n小計 552\\n合計 596');
+assert(weighed.rows[0].q==='317'&&weighed.rows[0].u==='g','重量だけの行を直前明細へ付与');
+draft=newDraft();draft.store='マルナカ';receiptRaw='国産豚肉小間切れ 552※\\n317g\\n小計 552\\n合計 596';document.getElementById('receipt-raw').value=receiptRaw;applyReceipt();
+assert(draft.items[0].n==='豚こま'&&draft.items[0].p==='552'&&draft.items[0].q==='317'&&draft.items[0].u==='g'&&draft.items[0].r===8,'豚こま552円317gの形へ自動振り分け');
 go('入力');assert(elems.app.innerHTML.includes('レシート読み取り'),'入力画面にレシート読み取り');
 return checks;
 `;
